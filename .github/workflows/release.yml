@@ -1,0 +1,50 @@
+name: Release
+# Tests and builds both packages. A version tag also publishes them, to each registry whose switch is on.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24 }
+      - if: github.ref_type == 'tag'
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          grep -qx "version = \"${GITHUB_REF_NAME#v}\"" pyproject.toml
+      - run: npm test
+      - run: python3 -m venv .venv && .venv/bin/pip install -q build . && .venv/bin/python test/test_sentences.py
+      - run: .venv/bin/python -m build --wheel -o out/wheels . && mkdir -p out && npm pack --pack-destination out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { name: packages, path: out }
+
+  pypi:
+    needs: package
+    if: github.ref_type == 'tag' && vars.PYPI == 'on'
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: packages, path: out }
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1
+        with: { packages-dir: out/wheels }
+
+  npm:
+    needs: package
+    if: github.ref_type == 'tag' && vars.NPM == 'on'
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: packages, path: out }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - run: npm publish out/xiangliu-*.tgz --access public --provenance

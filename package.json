@@ -1,0 +1,38 @@
+{
+  "name": "xiangliu",
+  "version": "1.0.0",
+  "description": "Names the language of a piece of text, among 284. One 4.8 MB file, no dependencies.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "node": "./node.js",
+      "default": "./xiangliu.js"
+    },
+    "./config.json": "./config.json",
+    "./model.safetensors": "./model.safetensors"
+  },
+  "files": [
+    "node.js",
+    "xiangliu.js",
+    "config.json",
+    "model.safetensors",
+    "NOTICE.md",
+    "TATOEBA-CONTRIBUTORS.txt"
+  ],
+  "license": "MIT",
+  "author": "Draconitic Labs",
+  "homepage": "https://draconitic.com/xiangliu/",
+  "keywords": [
+    "language-detection",
+    "language-identification",
+    "lid",
+    "nlp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/draconitic-labs/xiangliu.git"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

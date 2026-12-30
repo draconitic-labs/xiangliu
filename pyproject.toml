@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "xiangliu-lid"
+version = "1.0.0"
+description = "Names the language of a piece of text, among 284. One 4.8 MB file, with NumPy the only dependency."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md", "TATOEBA-CONTRIBUTORS.txt"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+authors = [{ name = "Draconitic Labs" }]
+keywords = ["language-identification", "language-detection", "nlp"]
+
+[project.scripts]
+xiangliu = "xiangliu_lid:main"
+
+[project.urls]
+Homepage = "https://draconitic.com/xiangliu/"
+Source = "https://github.com/draconitic-labs/xiangliu"
+Model = "https://huggingface.co/DraconiticLabs/xiangliu"
+
+# The wheel holds the code and the weights side by side in one package folder, so `Xiangliu.load()` needs no argument.
+[tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"xiangliu_lid.py" = "xiangliu_lid/__init__.py"
+"config.json" = "xiangliu_lid/config.json"
+"model.safetensors" = "xiangliu_lid/model.safetensors"
+
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
+include = ["/xiangliu_lid.py", "/config.json", "/model.safetensors", "/README.md", "/LICENSE", "/NOTICE.md", "/TATOEBA-CONTRIBUTORS.txt"]
